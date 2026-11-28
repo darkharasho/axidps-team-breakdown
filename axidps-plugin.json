@@ -1,0 +1,22 @@
+{
+  "id": "darkharasho.team-breakdown",
+  "name": "Team Breakdown",
+  "version": "0.1.0",
+  "author": "darkharasho",
+  "api": 1,
+  "permissions": ["enemies"],
+  "windows": [
+    {"id": "summary", "title": "Team Summary", "entry": "summary.html",
+     "description": "one bar of who fought: squad, allies and each enemy team",
+     "icon": "users", "open": true, "place": "beside-meter"},
+    {"id": "breakdown", "title": "Team Breakdown", "entry": "breakdown.html",
+     "description": "how many of each specialization fought, by team",
+     "icon": "columns", "open": false,
+     "settings": [
+       {"key": "squad", "type": "toggle", "label": "Show Squad", "default": true},
+       {"key": "allies", "type": "toggle", "label": "Show Allies", "default": true},
+       {"key": "enemy-a", "type": "toggle", "label": "Show Enemy A", "default": true},
+       {"key": "enemy-b", "type": "toggle", "label": "Show Enemy B", "default": true}
+     ]}
+  ]
+}

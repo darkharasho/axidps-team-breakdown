@@ -1,0 +1,125 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const t = require("./teams.js");
+
+const row = (team, spec, o = {}) => ({team, prof: spec, spec, squad: false, self: false, here: true, fought: true, ...o});
+const TEAMS = [{team: 2, colour: "blue", name: "Blue"}, {team: 5, colour: "red", name: "Red"},
+  {team: 9, colour: "green", name: "Green"}];
+const around = (players, you = {team: 2}, teams = TEAMS) => ({you, teams, players});
+const by = (r, key) => r.groups.find(g => g.key === key);
+
+test("counts_only_fought_rows", () => {
+  const r = t.groups(around([
+    row(5, "Firebrand"), row(5, "Firebrand"), row(5, "Scourge"),
+    row(5, "Scourge", {fought: false}), row(5, "Scourge", {fought: false}),
+    row(5, "Firebrand", {here: false}),
+  ]));
+  assert.strictEqual(by(r, "enemy-a").total, 4);
+});
+
+test("groups_squad_allies_enemies", () => {
+  const r = t.groups(around([
+    row(2, "Firebrand", {squad: true}), row(2, "Scourge"), row(5, "Mirage"), row(9, "Willbender"),
+  ]));
+  assert.deepStrictEqual(r.groups.map(g => g.key), ["squad", "allies", "enemy-a", "enemy-b"]);
+  assert.strictEqual(by(r, "squad").total, 1);
+  assert.strictEqual(by(r, "allies").total, 1);
+  assert.strictEqual(by(r, "enemy-a").name, "Red");
+  assert.strictEqual(by(r, "enemy-a").label, "Red");
+  assert.strictEqual(by(r, "enemy-b").name, "Green");
+  assert.strictEqual(r.empty, false);
+});
+
+test("per_spec_counts_most_first", () => {
+  const r = t.groups(around([
+    row(5, "Scourge"), row(5, "Firebrand"), row(5, "Firebrand"), row(5, "Firebrand"),
+  ]));
+  assert.deepStrictEqual(by(r, "enemy-a").specs,
+    [{spec: "Firebrand", count: 3}, {spec: "Scourge", count: 1}]);
+});
+
+test("specs_tie_by_name_and_fall_back", () => {
+  const r = t.groups(around([
+    row(5, "Scourge"), row(5, "Firebrand"), row(5, null, {prof: "Guardian"}), row(5, null, {prof: null}),
+  ]));
+  assert.deepStrictEqual(by(r, "enemy-a").specs.map(s => s.spec),
+    ["Firebrand", "Guardian", "Scourge", "Unknown"]);
+});
+
+test("enemy_order_is_stable", () => {
+  const first = t.groups(around([row(9, "Mirage")]));
+  assert.strictEqual(by(first, "enemy-a").team, 9);
+  const second = t.groups(around([row(5, "Mirage"), row(9, "Mirage")]), first.memo);
+  assert.strictEqual(by(second, "enemy-a").team, 9);
+  assert.strictEqual(by(second, "enemy-b").team, 5);
+});
+
+test("new_teams_take_free_slots_in_id_order", () => {
+  const r = t.groups(around([row(9, "Mirage"), row(5, "Mirage")]));
+  assert.strictEqual(by(r, "enemy-a").team, 5);
+  assert.strictEqual(by(r, "enemy-b").team, 9);
+});
+
+test("order_relearned_after_empty_players", () => {
+  const first = t.groups(around([row(9, "Mirage")]));
+  const cleared = t.groups(around([]), first.memo);
+  assert.deepStrictEqual(cleared.memo, {slots: {}});
+  const again = t.groups(around([row(5, "Mirage"), row(9, "Mirage")]), cleared.memo);
+  assert.strictEqual(by(again, "enemy-a").team, 5);
+});
+
+test("third_enemy_joins_b", () => {
+  const teams = [...TEAMS, {team: 7, colour: null, name: "Team 7"}];
+  const r = t.groups(around([row(5, "A"), row(9, "B"), row(7, "C")], {team: 2}, teams));
+  assert.strictEqual(by(r, "enemy-a").total, 1);
+  assert.strictEqual(by(r, "enemy-b").total, 2);
+});
+
+test("empty_groups_are_still_returned", () => {
+  const r = t.groups(around([row(5, "Mirage")]));
+  assert.strictEqual(by(r, "enemy-b").total, 0);
+  assert.strictEqual(by(r, "enemy-b").label, "Enemy B");
+  assert.deepStrictEqual(by(r, "enemy-b").specs, []);
+});
+
+test("unknown_team_until_known", () => {
+  const r = t.groups(around([row(null, "Mirage"), row(5, "Scourge"), row(2, "Firebrand", {squad: true})],
+    {team: null}));
+  assert.strictEqual(by(r, "unknown").total, 2);
+  assert.strictEqual(by(r, "squad").total, 1);
+  assert.strictEqual(by(r, "allies").total, 0);
+  assert.strictEqual(by(r, "enemy-a").total, 0);
+  const known = t.groups(around([row(5, "Scourge")]));
+  assert.strictEqual(by(known, "unknown"), undefined);
+});
+
+test("empty_until_someone_fought", () => {
+  const r = t.groups(around([row(5, "Mirage", {fought: false}), row(2, "Scourge", {fought: false})]));
+  assert.strictEqual(r.empty, true);
+  assert.strictEqual(t.groups(around([row(5, "Mirage")])).empty, false);
+  assert.strictEqual(t.groups(null).empty, true);
+});
+
+test("uncoloured_team_gets_a_fallback", () => {
+  assert.strictEqual(t.colourOf(null), "#8b8f98");
+  const r = t.groups(around([row(5, "Mirage")], {team: 2}, [{team: 5, colour: null, name: "Team 5"}]));
+  assert.strictEqual(by(r, "enemy-a").name, "Team 5");
+  assert.strictEqual(by(r, "enemy-a").colour, "#8b8f98");
+});
+
+test("colours_by_team_and_shade", () => {
+  for (const c of ["red", "blue", "green"]) {
+    assert.notStrictEqual(t.colourOf(c), t.colourOf(null));
+    assert.notStrictEqual(t.colourOf(c, "dark"), t.colourOf(c, "light"));
+  }
+  const r = t.groups(around([row(2, "A", {squad: true}), row(2, "B"), row(5, "C")]));
+  assert.strictEqual(by(r, "squad").colour, t.colourOf("blue", "dark"));
+  assert.strictEqual(by(r, "allies").colour, t.colourOf("blue", "light"));
+  assert.strictEqual(by(r, "enemy-a").colour, t.colourOf("red"));
+});
+
+test("needs_newer_after_5s_without_players", () => {
+  assert.strictEqual(t.needsNewer(1000, false, 5999), false);
+  assert.strictEqual(t.needsNewer(1000, false, 6000), true);
+  assert.strictEqual(t.needsNewer(1000, true, 60000), false);
+});

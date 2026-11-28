@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<script src="/_sdk/axidps.js"></script>
+<script src="teams.js"></script>
+<style>
+  body { padding: 6px; min-width: 260px; }
+  .bar { display: flex; height: 22px; border-radius: var(--rs); overflow: hidden; background: var(--raise);
+    border: var(--bw) solid var(--line); }
+  .seg { display: flex; min-width: max-content; align-items: center; justify-content: center; gap: 4px; padding: 0 4px;
+    color: #fff; text-shadow: 0 0 2px #000; white-space: nowrap; overflow: hidden; font-size: 11px; }
+  .seg.zero { flex: 0 0 0; padding: 0; min-width: 0; }
+  .seg b { font-variant-numeric: tabular-nums; }
+  .note { color: var(--dim); padding: 3px 2px; }
+</style>
+<div id="bar" class="bar"></div>
+<div id="note" class="note"></div>
+<script>
+  "use strict";
+  const tb = window.teamBreakdown;
+  const bar = document.getElementById("bar"), note = document.getElementById("note");
+  let around = null, memo, readyAt = null;
+
+  function render() {
+    const r = tb.groups(around, memo);
+    memo = r.memo;
+    bar.textContent = "";
+    for (const g of r.groups) {
+      const s = document.createElement("div");
+      s.className = "seg" + (g.total ? "" : " zero");
+      s.style.flex = g.total + " 1 0";
+      s.style.background = g.colour;
+      if (g.total) {
+        s.title = g.label + ": " + g.total;
+        const n = document.createElement("span"); n.textContent = g.label;
+        const c = document.createElement("b"); c.textContent = g.total;
+        s.append(n, c);
+      }
+      bar.append(s);
+    }
+    const stale = readyAt !== null && tb.needsNewer(readyAt, around !== null, Date.now());
+    bar.style.display = r.empty ? "none" : "flex";
+    note.textContent = stale ? "Needs a newer axidps" : r.empty ? "No fight yet" : "";
+    note.style.display = note.textContent ? "block" : "none";
+  }
+
+  axidps.on("players", p => { around = p; render(); });
+  axidps.ready(() => { readyAt = Date.now(); setInterval(render, 1000); render(); });
+</script>

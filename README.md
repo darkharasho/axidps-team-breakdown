@@ -1,0 +1,34 @@
+# Team Breakdown
+
+An [axidps](https://github.com/darkharasho/axidps) plugin that shows how many players fought, by
+team and specialization.
+
+## What it does
+
+- **Team Summary**: one bar across the window, split into squad, allies and each enemy team,
+  sized by how many of each fought. Every segment shows its team name and count, so the colours
+  are never the only cue.
+- **Team Breakdown**: a list of the same groups with the number of each specialization.
+  In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or Enemy B.
+
+Only players who fought this fight are counted: they hit a player on another team, or applied a
+condition to one. Players who are merely nearby are not. Enemy teams keep their place (A or B)
+for as long as players are around, and are relearned once nobody is. Before axidps knows your
+team, everyone who isn't in your squad is shown as Unknown.
+
+Between fights the windows show the last fight, until the next one starts.
+
+## Why it needs `enemies`
+
+The player list, with each player's team and specialization, is how the plugin counts anyone
+outside your squad. axidps only sends it to plugins that ask for `enemies`, shown to you as
+"Reads players around you, enemies included". The list is anonymous: no character or account
+names, no ids and no positions. The plugin has no network access and stores nothing but the
+window toggles above.
+
+It needs a version of axidps that sends the players feed; the windows say "Needs a newer axidps"
+when it doesn't.
+
+## Developing
+
+`node --test` runs the tests of `teams.js`, the logic both windows share.

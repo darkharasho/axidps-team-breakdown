@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<script src="/_sdk/axidps.js"></script>
+<script src="teams.js"></script>
+<style>
+  body { padding: 6px; min-width: 200px; }
+  .sec { margin-bottom: 6px; }
+  .hd { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: var(--rs); color: #fff;
+    text-shadow: 0 0 2px #000; font-weight: 600; }
+  .hd span { flex: 1; }
+  .hd b { font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 6px; padding: 1px 6px; color: var(--text); }
+  .row span { flex: 1; }
+  .row b { font-variant-numeric: tabular-nums; color: var(--dim); font-weight: 400; }
+  .note { color: var(--dim); padding: 3px 2px; }
+</style>
+<div id="out"></div>
+<div id="note" class="note"></div>
+<script>
+  "use strict";
+  const tb = window.teamBreakdown;
+  const out = document.getElementById("out"), note = document.getElementById("note");
+  let around = null, memo, readyAt = null, settings = {};
+
+  const shown = key => key === "unknown" || settings[key] !== false;
+
+  function render() {
+    const r = tb.groups(around, memo);
+    memo = r.memo;
+    out.textContent = "";
+    for (const g of r.groups) {
+      if (!shown(g.key) || (g.key === "unknown" && !g.total)) continue;
+      const sec = document.createElement("div"); sec.className = "sec";
+      const hd = document.createElement("div"); hd.className = "hd"; hd.style.background = g.colour;
+      const n = document.createElement("span"); n.textContent = g.label;
+      const t = document.createElement("b"); t.textContent = g.total;
+      hd.append(n, t); sec.append(hd);
+      for (const s of g.specs) {
+        if (!s.count) continue;
+        const row = document.createElement("div"); row.className = "row";
+        const a = document.createElement("span"); a.textContent = s.spec;
+        const c = document.createElement("b"); c.textContent = s.count;
+        row.append(a, c); sec.append(row);
+      }
+      out.append(sec);
+    }
+    const stale = readyAt !== null && tb.needsNewer(readyAt, around !== null, Date.now());
+    out.style.display = r.empty ? "none" : "block";
+    note.textContent = stale ? "Needs a newer axidps" : r.empty ? "No fight yet" : "";
+    note.style.display = note.textContent ? "block" : "none";
+  }
+
+  axidps.on("players", p => { around = p; render(); });
+  axidps.on("settings", s => { settings = s || {}; render(); });
+  axidps.ready(() => { readyAt = Date.now(); setInterval(render, 1000); render(); });
+</script>
