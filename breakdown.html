@@ -11,6 +11,8 @@
   .hd b { font-variant-numeric: tabular-nums; }
   .row { display: flex; gap: 6px; padding: 1px 6px; color: var(--text); }
   .row span { flex: 1; }
+  .row img { width: 16px; height: 16px; flex: none; }
+  .row i { width: 16px; flex: none; }
   .row b { font-variant-numeric: tabular-nums; color: var(--dim); font-weight: 400; }
   .note { color: var(--dim); padding: 3px 2px; }
 </style>
@@ -20,16 +22,15 @@
   "use strict";
   const tb = window.teamBreakdown;
   const out = document.getElementById("out"), note = document.getElementById("note");
-  let around = null, memo, readyAt = null, settings = {};
-
-  const shown = key => key === "unknown" || settings[key] !== false;
+  let around = null, memo, readyAt = null, settings = {}, focus = null;
 
   function render() {
     const r = tb.groups(around, memo);
     memo = r.memo;
     out.textContent = "";
-    for (const g of r.groups) {
-      if (!shown(g.key) || (g.key === "unknown" && !g.total)) continue;
+    const list = tb.shown(r.groups, settings, focus);
+    axidps.window.setTitle(focus && list.length === 1 ? list[0].label : "");
+    for (const g of list) {
       const sec = document.createElement("div"); sec.className = "sec";
       const hd = document.createElement("div"); hd.className = "hd"; hd.style.background = g.colour;
       const n = document.createElement("span"); n.textContent = g.label;
@@ -38,9 +39,12 @@
       for (const s of g.specs) {
         if (!s.count) continue;
         const row = document.createElement("div"); row.className = "row";
+        const src = axidps.specIcon(s.spec);
+        const pic = document.createElement(src ? "img" : "i");
+        if (src) { pic.src = src; pic.alt = ""; }
         const a = document.createElement("span"); a.textContent = s.spec;
         const c = document.createElement("b"); c.textContent = s.count;
-        row.append(a, c); sec.append(row);
+        row.append(pic, a, c); sec.append(row);
       }
       out.append(sec);
     }
@@ -52,5 +56,7 @@
 
   axidps.on("players", p => { around = p; render(); });
   axidps.on("settings", s => { settings = s || {}; render(); });
+  // Opened by clicking a team in the summary: that team only; let go: as the settings say.
+  axidps.on("opened", o => { focus = o && o.data && typeof o.data.team === "string" ? o.data.team : null; render(); });
   axidps.ready(() => { readyAt = Date.now(); setInterval(render, 1000); render(); });
 </script>

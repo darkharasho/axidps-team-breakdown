@@ -3,11 +3,15 @@
 <script src="/_sdk/axidps.js"></script>
 <script src="teams.js"></script>
 <style>
-  body { padding: 6px; min-width: 260px; }
+  body { padding: 6px; width: 300px; box-sizing: border-box; }
   .bar { display: flex; height: 22px; border-radius: var(--rs); overflow: hidden; background: var(--raise);
     border: var(--bw) solid var(--line); }
-  .seg { display: flex; min-width: max-content; align-items: center; justify-content: center; gap: 4px; padding: 0 4px;
+  .seg { display: flex; min-width: 18px; align-items: center; justify-content: center; gap: 4px; padding: 0 4px;
     color: #fff; text-shadow: 0 0 2px #000; white-space: nowrap; overflow: hidden; font-size: 11px; }
+  .seg span { min-width: 0; overflow: hidden; text-overflow: clip; }
+  .seg b { flex: none; }
+  .bar.open .seg { cursor: pointer; }
+  .bar.open .seg:hover { filter: brightness(1.15); }
   .seg.zero { flex: 0 0 0; padding: 0; min-width: 0; }
   .seg b { font-variant-numeric: tabular-nums; }
   .note { color: var(--dim); padding: 3px 2px; }
@@ -19,6 +23,13 @@
   const tb = window.teamBreakdown;
   const bar = document.getElementById("bar"), note = document.getElementById("note");
   let around = null, memo, readyAt = null;
+  // Clicking a team opens the breakdown of its classes beside this window (axidps rc.22 and later).
+  const canOpen = typeof axidps.window.toggle === "function";
+  bar.classList.toggle("open", canOpen);
+  bar.addEventListener("click", e => {
+    const s = e.target.closest("[data-team]");
+    if (s && canOpen) axidps.window.toggle("breakdown", {team: s.dataset.team});
+  });
 
   function render() {
     const r = tb.groups(around, memo);
@@ -30,13 +41,16 @@
       s.style.flex = g.total + " 1 0";
       s.style.background = g.colour;
       if (g.total) {
-        s.title = g.label + ": " + g.total;
+        s.title = g.label + ": " + g.total + (canOpen ? " (click for its classes)" : "");
+        s.dataset.team = g.key;
         const n = document.createElement("span"); n.textContent = g.label;
         const c = document.createElement("b"); c.textContent = g.total;
         s.append(n, c);
       }
       bar.append(s);
     }
+    // A name that doesn't fit its part of the bar drops out; the count and the tooltip stay.
+    for (const sp of bar.querySelectorAll(".seg span")) if (sp.scrollWidth > sp.clientWidth + 1) sp.style.display = "none";
     const stale = readyAt !== null && tb.needsNewer(readyAt, around !== null, Date.now());
     bar.style.display = r.empty ? "none" : "flex";
     note.textContent = stale ? "Needs a newer axidps" : r.empty ? "No fight yet" : "";

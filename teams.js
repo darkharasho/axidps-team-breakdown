@@ -78,7 +78,16 @@
     return {groups: out, memo: {slots}, empty: fought.length === 0};
   }
 
-  const api = {groups, colourOf, needsNewer};
+  // The groups the breakdown lists: just `focus` when it was opened for that team (and the team is
+  // listed), else those its settings show, with Unknown only when it has anyone.
+  function shown(gs, settings, focus) {
+    const one = focus ? gs.filter(g => g.key === focus) : [];
+    if (one.length) return one;
+    const s = settings || {};
+    return gs.filter(g => g.key === "unknown" ? g.total > 0 : s[g.key] !== false);
+  }
+
+  const api = {groups, colourOf, needsNewer, shown};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.teamBreakdown = api;
 })(typeof window !== "undefined" ? window : globalThis);

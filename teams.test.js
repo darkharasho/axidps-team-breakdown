@@ -123,3 +123,13 @@ test("needs_newer_after_5s_without_players", () => {
   assert.strictEqual(t.needsNewer(1000, false, 6000), true);
   assert.strictEqual(t.needsNewer(1000, true, 60000), false);
 });
+
+test("shown: opened for one team, only that team, whatever the settings", () => {
+  const r = t.groups(around([row(2, "Firebrand", {squad: true}), row(5, "Scourge"), row(9, "Herald")]));
+  const keys = gs => gs.map(g => g.key);
+  assert.deepStrictEqual(keys(t.shown(r.groups, {"enemy-a": false}, "enemy-a")), ["enemy-a"]);
+  // Opened from the hub (no team): the settings decide, and an empty Unknown stays out.
+  assert.deepStrictEqual(keys(t.shown(r.groups, {allies: false}, null)), ["squad", "enemy-a", "enemy-b"]);
+  // A team that isn't there any more: everything, as from the hub.
+  assert.deepStrictEqual(keys(t.shown(r.groups, {}, "nope")), ["squad", "allies", "enemy-a", "enemy-b"]);
+});

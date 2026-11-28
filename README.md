@@ -5,10 +5,11 @@ team and specialization.
 
 ## What it does
 
-- **Team Summary**: one bar across the window, split into squad, allies and each enemy team,
-  sized by how many of each fought. Every segment shows its team name and count, so the colours
-  are never the only cue.
-- **Team Breakdown**: a list of the same groups with the number of each specialization.
+- **Team Summary**: one bar, 300px wide, split into squad, allies and each enemy team, sized by
+  how many of each fought. Every segment shows its count, and its team name where it fits (the
+  tooltip always has it), so the colours are never the only cue. Click a team to open its
+  breakdown beside the bar; click it again to close it (needs axidps 0.2.0-rc.22 or later).
+- **Team Breakdown**: a list of the same groups with each specialization's icon and count.
   In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or Enemy B.
 
 Only players who fought this fight are counted: they hit a player on another team, or applied a
