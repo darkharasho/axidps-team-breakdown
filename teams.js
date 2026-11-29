@@ -80,14 +80,26 @@
 
   // The groups the breakdown lists: just `focus` when it was opened for that team (and the team is
   // listed), else those its settings show, with Unknown only when it has anyone.
+  // focus: {team: key, id: team id} from the summary (or just the key, from 0.1.1). Each window
+  // gives enemy teams their slots in the order it saw them, so an enemy team is found by its id.
   function shown(gs, settings, focus) {
-    const one = focus ? gs.filter(g => g.key === focus) : [];
+    const key = focus && typeof focus === "object" ? focus.team : focus;
+    const id = focus && typeof focus === "object" && typeof focus.id === "number" ? focus.id : null;
+    const byId = id !== null && typeof key === "string" && key.startsWith("enemy-")
+      ? gs.filter(g => g.key.startsWith("enemy-") && g.team === id) : [];
+    const one = byId.length ? byId : key ? gs.filter(g => g.key === key) : [];
     if (one.length) return one;
     const s = settings || {};
     return gs.filter(g => g.key === "unknown" ? g.total > 0 : s[g.key] !== false);
   }
 
-  const api = {groups, colourOf, needsNewer, shown};
+  // The breakdown, opened for one team from the summary, closes once the fight it showed is over:
+  // the summary's bar is gone then, so there is nothing left to click to close it.
+  function closesNow(focus, hadFight, empty) {
+    return !!focus && hadFight && empty;
+  }
+
+  const api = {groups, colourOf, needsNewer, shown, closesNow};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.teamBreakdown = api;
 })(typeof window !== "undefined" ? window : globalThis);

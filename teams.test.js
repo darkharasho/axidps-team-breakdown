@@ -133,3 +133,23 @@ test("shown: opened for one team, only that team, whatever the settings", () => 
   // A team that isn't there any more: everything, as from the hub.
   assert.deepStrictEqual(keys(t.shown(r.groups, {}, "nope")), ["squad", "allies", "enemy-a", "enemy-b"]);
 });
+
+test("shown: opened for an enemy team, that team even when this window slotted it differently", () => {
+  // The summary saw Red (5) first, so Red is its enemy-a; this window saw both at once: Red is b.
+  const r = t.groups(around([row(5, "Scourge"), row(7, "Herald")]), {slots: {7: "a", 5: "b"}});
+  assert.strictEqual(by(r, "enemy-a").team, 7);
+  const one = t.shown(r.groups, {}, {team: "enemy-a", id: 5});
+  assert.deepStrictEqual(one.map(g => [g.key, g.team]), [["enemy-b", 5]]);
+  // Squad and allies, and older summaries that send just the key, still go by the key.
+  assert.deepStrictEqual(t.shown(r.groups, {}, {team: "squad", id: 2}).map(g => g.key), ["squad"]);
+  assert.deepStrictEqual(t.shown(r.groups, {}, "enemy-a").map(g => g.key), ["enemy-a"]);
+});
+
+test("closesNow: opened for a team, once its fight has ended", () => {
+  assert.strictEqual(t.closesNow({team: "enemy-a"}, true, true), true);
+  // Before it has shown a fight (just opened, players not here yet): stays.
+  assert.strictEqual(t.closesNow({team: "enemy-a"}, false, true), false);
+  // Still fighting, or opened from the hub: stays.
+  assert.strictEqual(t.closesNow({team: "enemy-a"}, true, false), false);
+  assert.strictEqual(t.closesNow(null, true, true), false);
+});
