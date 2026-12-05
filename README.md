@@ -15,6 +15,9 @@ team and specialization.
   long list scrolls. In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or
   Enemy B.
 
+Both windows start set to **Only in WvW** (each window's page in the hub, axidps 1.2.4 or later);
+switch that off to see them everywhere.
+
 Only players who fought this fight are counted: they hit a player on another team, or applied a
 condition to one. Players who are merely nearby are not. Enemy teams keep their place (A or B)
 for the whole fight; a team that isn't in the next fight drops out and its place is free again. Before axidps knows your
