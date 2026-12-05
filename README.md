@@ -9,15 +9,15 @@ team and specialization.
   how many of each fought. Every segment shows its count, and its team name where it fits (the
   tooltip always has it), so the colours are never the only cue. Click a team to open its
   breakdown beside the bar; click it again to close it (needs axidps 0.2.0-rc.22 or later).
-  Opened this way, it closes by itself when the fight is reset and the bar goes away (needs
-  axidps 0.2.0-rc.37 or later).
+  Opened this way, it closes by itself when the fight is reset and the bar goes away, or when
+  the next fight is against other teams (needs axidps 0.2.0-rc.37 or later).
 - **Team Breakdown**: a list of the same groups with each specialization's icon and count. A
   long list scrolls. In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or
   Enemy B.
 
 Only players who fought this fight are counted: they hit a player on another team, or applied a
 condition to one. Players who are merely nearby are not. Enemy teams keep their place (A or B)
-for as long as players are around, and are relearned once nobody is. Before axidps knows your
+for the whole fight; a team that isn't in the next fight drops out and its place is free again. Before axidps knows your
 team, everyone who isn't in your squad is shown as Unknown.
 
 Between fights the windows show the last fight, until the next one starts.

@@ -30,7 +30,7 @@
   function render() {
     const r = tb.groups(around, memo);
     memo = r.memo;
-    if (canClose && tb.closesNow(focus, hadFight, r.empty)) {
+    if (canClose && tb.closesNow(focus, hadFight, r.empty, r.groups)) {
       focus = null; hadFight = false;
       axidps.window.close();
     }

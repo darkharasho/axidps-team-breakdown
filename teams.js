@@ -49,8 +49,12 @@
     const mine = you === null ? [] : rest.filter(p => p.team === you);
     const foes = you === null ? [] : rest.filter(p => p.team !== you);
 
-    // Enemy teams keep their slot; new ones take the free slots in team-id order, a third joins b.
-    const fresh = [...new Set(foes.map(p => p.team))]
+    // Enemy teams keep their slot while they are in the fight; one nobody fought this fight (the
+    // last fight's foe, once the next starts) frees it. New ones take the free slots in team-id
+    // order, a third joins b.
+    const inFight = new Set(foes.map(p => p.team));
+    for (const id of Object.keys(slots)) if (!inFight.has(Number(id))) delete slots[id];
+    const fresh = [...inFight]
       .filter(id => id !== null && !slots[id]).sort((a, b) => a - b);
     for (const id of fresh) {
       const taken = Object.values(slots);
@@ -93,10 +97,16 @@
     return gs.filter(g => g.key === "unknown" ? g.total > 0 : s[g.key] !== false);
   }
 
-  // The breakdown, opened for one team from the summary, closes once the fight it showed is over:
-  // the summary's bar is gone then, so there is nothing left to click to close it.
-  function closesNow(focus, hadFight, empty) {
-    return !!focus && hadFight && empty;
+  // The breakdown, opened for one team from the summary, closes once the fight it showed is over
+  // (the summary's bar is gone then, so there is nothing left to click to close it), or once the
+  // enemy team it was opened for is no longer in the fight (a new fight against another team).
+  function closesNow(focus, hadFight, empty, gs) {
+    if (!focus || !hadFight) return false;
+    if (empty) return true;
+    const id = typeof focus === "object" && typeof focus.id === "number" ? focus.id : null;
+    const key = typeof focus === "object" ? focus.team : focus;
+    if (id === null || typeof key !== "string" || !key.startsWith("enemy-") || !gs) return false;
+    return !gs.some(g => g.key.startsWith("enemy-") && g.team === id && g.total > 0);
   }
 
   const api = {groups, colourOf, needsNewer, shown, closesNow};

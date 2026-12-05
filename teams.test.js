@@ -153,3 +153,27 @@ test("closesNow: opened for a team, once its fight has ended", () => {
   assert.strictEqual(t.closesNow({team: "enemy-a"}, true, false), false);
   assert.strictEqual(t.closesNow(null, true, true), false);
 });
+
+test("a team nobody fought this fight frees its slot", () => {
+  // Fought Red, then out of combat a new fight with Green only: Red's players are still around
+  // but didn't fight this one, so Green takes a and Red is gone.
+  const first = t.groups(around([row(5, "Scourge")]));
+  assert.strictEqual(by(first, "enemy-a").label, "Red");
+  const next = t.groups(around([row(5, "Scourge", {fought: false}), row(9, "Herald")]), first.memo);
+  assert.strictEqual(by(next, "enemy-a").label, "Green");
+  assert.strictEqual(by(next, "enemy-a").total, 1);
+  assert.strictEqual(by(next, "enemy-b").label, "Enemy B");
+  assert.strictEqual(by(next, "enemy-b").total, 0);
+  assert.deepStrictEqual(next.memo, {slots: {9: "a"}});
+});
+
+test("closesNow: opened for an enemy team, once that team is out of the fight", () => {
+  const fight = t.groups(around([row(5, "Scourge")]));
+  const focus = {team: "enemy-a", id: 5};
+  assert.strictEqual(t.closesNow(focus, true, false, fight.groups), false);
+  const next = t.groups(around([row(5, "Scourge", {fought: false}), row(9, "Herald")]), fight.memo);
+  assert.strictEqual(t.closesNow(focus, true, false, next.groups), true);
+  // Squad, allies and old summaries without an id stay open while there is a fight.
+  assert.strictEqual(t.closesNow({team: "squad", id: 2}, true, false, next.groups), false);
+  assert.strictEqual(t.closesNow("enemy-a", true, false, next.groups), false);
+});
