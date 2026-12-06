@@ -21,18 +21,38 @@
     return !gotPlayers && now - readyAt >= 5000;
   }
 
+  const num = v => (typeof v === "number" && v > 0 ? v : 0);
+
   function specsOf(rows) {
-    const counts = new Map();
+    const by = new Map();
     for (const r of rows) {
       const spec = r.spec || r.prof || "Unknown";
-      counts.set(spec, (counts.get(spec) || 0) + 1);
+      const s = by.get(spec) || {spec, count: 0, damage: 0};
+      s.count += 1;
+      s.damage += num(r.damage);
+      by.set(spec, s);
     }
-    return [...counts].map(([spec, count]) => ({spec, count}))
-      .sort((a, b) => b.count - a.count || (a.spec < b.spec ? -1 : a.spec > b.spec ? 1 : 0));
+    return [...by.values()].sort((a, b) => b.count - a.count || b.damage - a.damage
+      || (a.spec < b.spec ? -1 : a.spec > b.spec ? 1 : 0));
   }
 
   function group(key, label, team, name, colour, rows) {
-    return {key, label, team, name, colour, total: rows.length, specs: specsOf(rows)};
+    const sum = f => rows.reduce((n, r) => n + num(r[f]), 0);
+    return {key, label, team, name, colour, total: rows.length, specs: specsOf(rows),
+      damage: sum("damage"), downs: sum("downs"), deaths: sum("deaths")};
+  }
+
+  // Whether the feed carries damage, downs and deaths (axidps 1.2.11 and later).
+  function hasStats(around) {
+    const ps = (around && around.players) || [];
+    return ps.some(p => typeof p.damage === "number");
+  }
+
+  // 352.7k, 1.2M: short enough for a narrow column.
+  function short(n) {
+    if (n >= 999950) return (n / 1e6).toFixed(1) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+    return String(Math.round(n));
   }
 
   // around: the `players` feed (or null). memo: {slots: {[teamId]: "a" | "b"}} or undefined.
@@ -109,7 +129,7 @@
     return !gs.some(g => g.key.startsWith("enemy-") && g.team === id && g.total > 0);
   }
 
-  const api = {groups, colourOf, needsNewer, shown, closesNow};
+  const api = {groups, colourOf, needsNewer, shown, closesNow, hasStats, short};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.teamBreakdown = api;
 })(typeof window !== "undefined" ? window : globalThis);
