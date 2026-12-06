@@ -35,7 +35,7 @@ test("per_spec_counts_most_first", () => {
     row(5, "Scourge"), row(5, "Firebrand"), row(5, "Firebrand"), row(5, "Firebrand"),
   ]));
   assert.deepStrictEqual(by(r, "enemy-a").specs,
-    [{spec: "Firebrand", count: 3}, {spec: "Scourge", count: 1}]);
+    [{spec: "Firebrand", count: 3, damage: 0}, {spec: "Scourge", count: 1, damage: 0}]);
 });
 
 test("specs_tie_by_name_and_fall_back", () => {
@@ -176,4 +176,35 @@ test("closesNow: opened for an enemy team, once that team is out of the fight", 
   // Squad, allies and old summaries without an id stay open while there is a fight.
   assert.strictEqual(t.closesNow({team: "squad", id: 2}, true, false, next.groups), false);
   assert.strictEqual(t.closesNow("enemy-a", true, false, next.groups), false);
+});
+
+test("damage_downs_deaths_sum_per_team_and_spec", () => {
+  const r = t.groups(around([
+    row(5, "Firebrand", {damage: 1000, downs: 1, deaths: 0}),
+    row(5, "Firebrand", {damage: 500, downs: 1, deaths: 1}),
+    row(5, "Scourge", {damage: 2500, downs: 0, deaths: 1}),
+    row(5, "Scourge", {damage: 9999, fought: false}),
+  ]));
+  const g = by(r, "enemy-a");
+  assert.deepStrictEqual([g.damage, g.downs, g.deaths], [4000, 2, 2]);
+  assert.deepStrictEqual(g.specs.map(s => [s.spec, s.count, s.damage]),
+    [["Firebrand", 2, 1500], ["Scourge", 1, 2500]]);
+});
+
+test("equal_counts_rank_by_damage", () => {
+  const r = t.groups(around([row(5, "Scourge", {damage: 10}), row(5, "Firebrand", {damage: 900})]));
+  assert.deepStrictEqual(by(r, "enemy-a").specs.map(s => s.spec), ["Firebrand", "Scourge"]);
+});
+
+test("older_feed_has_no_stats", () => {
+  assert.strictEqual(t.hasStats(around([row(5, "Scourge")])), false);
+  assert.strictEqual(t.hasStats(around([row(5, "Scourge", {damage: 0})])), true);
+  assert.strictEqual(t.hasStats(null), false);
+  const g = by(t.groups(around([row(5, "Scourge")])), "enemy-a");
+  assert.deepStrictEqual([g.damage, g.downs, g.deaths], [0, 0, 0]);
+});
+
+test("short_numbers", () => {
+  assert.deepStrictEqual([41, 871, 3600, 15300, 352700, 999990, 1234567, 12345678].map(t.short),
+    ["41", "871", "3.6k", "15.3k", "352.7k", "1.0M", "1.2M", "12.3M"]);
 });

@@ -11,12 +11,17 @@ team and specialization.
   breakdown beside the bar; click it again to close it (needs axidps 0.2.0-rc.22 or later).
   Opened this way, it closes by itself when the fight is reset and the bar goes away, or when
   the next fight is against other teams (needs axidps 0.2.0-rc.37 or later).
-- **Team Breakdown**: a list of the same groups with each specialization's icon and count. A
-  long list scrolls. In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or
+- **Team Breakdown**: a list of the same groups with each specialization's icon and count. Each
+  team also shows its damage, downs and deaths this fight, and each specialization its damage
+  (needs axidps 1.2.11 or later; older versions show the counts only). A long list scrolls. In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or
   Enemy B.
 
 Both windows start set to **Only in WvW** (each window's page in the hub, axidps 1.2.4 or later);
 switch that off to see them everywhere.
+
+Damage is what a team dealt to players on other teams: every strike, plus the condition damage
+the game reports to you or your squad mates share over the relay. Downs and deaths are how many
+times the team's players went down or died.
 
 Only players who fought this fight are counted: they hit a player on another team, or applied a
 condition to one. Players who are merely nearby are not. Enemy teams keep their place (A or B)
