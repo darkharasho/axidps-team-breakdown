@@ -42,7 +42,7 @@
       s.style.flex = g.total + " 1 0";
       s.style.background = g.colour;
       if (g.total) {
-        s.title = g.label + ": " + g.total + (canOpen ? " (click for its classes)" : "");
+        s.title = g.label + ": " + g.total + (canOpen ? (r.live ? " (click for its stats)" : " (click for its classes)") : "");
         s.dataset.team = g.key;
         if (g.team !== null) s.dataset.id = g.team;
         const n = document.createElement("span"); n.textContent = g.label;

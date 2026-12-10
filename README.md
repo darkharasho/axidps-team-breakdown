@@ -1,7 +1,7 @@
 # Team Breakdown
 
 An [axidps](https://github.com/darkharasho/axidps) plugin that shows how many players fought, by
-team and specialization.
+team, and once the fight ends, by specialization.
 
 ## What it does
 
@@ -11,7 +11,8 @@ team and specialization.
   breakdown beside the bar; click it again to close it (needs axidps 0.2.0-rc.22 or later).
   Opened this way, it closes by itself when the fight is reset and the bar goes away, or when
   the next fight is against other teams (needs axidps 0.2.0-rc.37 or later).
-- **Team Breakdown**: a list of the same groups with each specialization's icon and count. Each
+- **Team Breakdown**: a list of the same groups with each specialization's icon and count, once
+  the fight ends. Each
   team also shows its damage, downs and deaths this fight, and each specialization its damage
   (needs axidps 1.2.11 or later; older versions show the counts only). A long list scrolls. In the plugin's cog in the hub you can hide Squad, Allies, Enemy A or
   Enemy B.
@@ -28,7 +29,10 @@ condition to one. Players who are merely nearby are not. Enemy teams keep their 
 for the whole fight; a team that isn't in the next fight drops out and its place is free again. Before axidps knows your
 team, everyone who isn't in your squad is shown as Unknown.
 
-Between fights the windows show the last fight, until the next one starts.
+While a fight is running, the bar and each team's count, damage, downs and deaths are live, but
+which specializations each team brought shows only once the fight ends: a team's make-up is
+never shown live (see the [AxiDPS tenets](https://dps.axi.link/docs/tenets/)). Between fights the
+windows show the last fight, until the next one starts.
 
 ## Why it needs `enemies`
 

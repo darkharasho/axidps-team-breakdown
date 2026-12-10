@@ -208,3 +208,15 @@ test("short_numbers", () => {
   assert.deepStrictEqual([41, 871, 3600, 15300, 352700, 999990, 1234567, 12345678].map(t.short),
     ["41", "871", "3.6k", "15.3k", "352.7k", "1.0M", "1.2M", "12.3M"]);
 });
+
+test("counts_live_make_up_after_the_fight", () => {
+  const players = [row(2, "Firebrand", {squad: true}), row(5, "Firebrand", {damage: 10}), row(5, "Scourge", {damage: 5})];
+  const live = t.groups({...around(players), fight: {active: true}});
+  assert.strictEqual(live.live, true);
+  assert.strictEqual(by(live, "enemy-a").total, 2, "team counts show live");
+  assert.strictEqual(by(live, "enemy-a").damage, 15, "team stats show live");
+  for (const g of live.groups) assert.deepStrictEqual(g.specs, [], "no make-up during the fight: " + g.key);
+  const after = t.groups({...around(players), fight: {active: false}}, live.memo);
+  assert.strictEqual(after.live, false);
+  assert.deepStrictEqual(by(after, "enemy-a").specs.map(s => s.spec), ["Firebrand", "Scourge"], "shown once it ends");
+});

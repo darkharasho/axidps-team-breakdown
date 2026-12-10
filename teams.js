@@ -36,9 +36,12 @@
       || (a.spec < b.spec ? -1 : a.spec > b.spec ? 1 : 0));
   }
 
-  function group(key, label, team, name, colour, rows) {
+  // live: a fight is running. Team counts show live; which specializations a team brought
+  // (its make-up) shows only once the fight ends (the AxiDPS tenets: no enemy make-up during the
+  // fight), so `specs` is empty until then. The same holds for your own side, to keep one rule.
+  function group(key, label, team, name, colour, rows, live) {
     const sum = f => rows.reduce((n, r) => n + num(r[f]), 0);
-    return {key, label, team, name, colour, total: rows.length, specs: specsOf(rows),
+    return {key, label, team, name, colour, total: rows.length, specs: live ? [] : specsOf(rows),
       damage: sum("damage"), downs: sum("downs"), deaths: sum("deaths")};
   }
 
@@ -63,6 +66,7 @@
     const teams = (around && around.teams) || [];
     const info = id => teams.find(t => t.team === id);
     const fought = players.filter(p => p.fought === true);
+    const live = !!(around && around.fight && around.fight.active === true);
 
     const squad = fought.filter(p => p.squad);
     const rest = fought.filter(p => !p.squad);
@@ -83,8 +87,8 @@
 
     const yourColour = you === null ? null : (info(you) || {}).colour ?? null;
     const out = [
-      group("squad", "Squad", you, "Squad", colourOf(yourColour, "dark"), squad),
-      group("allies", "Allies", you, "Allies", colourOf(yourColour, "light"), mine),
+      group("squad", "Squad", you, "Squad", colourOf(yourColour, "dark"), squad, live),
+      group("allies", "Allies", you, "Allies", colourOf(yourColour, "light"), mine, live),
     ];
     for (const slot of ["a", "b"]) {
       // The team that owns the slot (its lowest id); any further team joins b's counts.
@@ -96,10 +100,10 @@
         t && t.name ? t.name : "Enemy " + slot.toUpperCase(),
         id === undefined ? null : id,
         id === undefined ? "Enemy " + slot.toUpperCase() : (t && t.name) || "Team " + id,
-        colourOf(t && t.colour), rows));
+        colourOf(t && t.colour), rows, live));
     }
-    if (you === null) out.push(group("unknown", "Unknown", null, "Unknown", GREY, rest));
-    return {groups: out, memo: {slots}, empty: fought.length === 0};
+    if (you === null) out.push(group("unknown", "Unknown", null, "Unknown", GREY, rest, live));
+    return {groups: out, memo: {slots}, empty: fought.length === 0, live};
   }
 
   // The groups the breakdown lists: just `focus` when it was opened for that team (and the team is

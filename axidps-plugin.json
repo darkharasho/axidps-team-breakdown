@@ -1,7 +1,7 @@
 {
   "id": "darkharasho.team-breakdown",
   "name": "Team Breakdown",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "darkharasho",
   "api": 1,
   "permissions": ["enemies"],
@@ -10,7 +10,7 @@
      "description": "one bar of who fought: squad, allies and each enemy team",
      "icon": "users", "open": true, "place": "beside-meter", "wvw": true},
     {"id": "breakdown", "title": "Team Breakdown", "entry": "breakdown.html",
-     "description": "how many of each specialization fought, by team, with damage, downs and deaths",
+     "description": "each team's damage, downs and deaths, and after the fight how many of each specialization fought",
      "icon": "columns", "open": false, "wvw": true,
      "settings": [
        {"key": "squad", "type": "toggle", "label": "Show Squad", "default": true},

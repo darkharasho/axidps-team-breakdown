@@ -80,7 +80,8 @@
     }
     const stale = readyAt !== null && tb.needsNewer(readyAt, around !== null, Date.now());
     out.style.display = r.empty ? "none" : "block";
-    note.textContent = stale ? "Needs a newer axidps" : r.empty ? "No fight yet" : "";
+    note.textContent = stale ? "Needs a newer axidps" : r.empty ? "No fight yet"
+      : r.live ? "Specializations show when the fight ends" : "";
     note.style.display = note.textContent ? "block" : "none";
   }
 
